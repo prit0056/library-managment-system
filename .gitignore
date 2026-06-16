@@ -1,0 +1,38 @@
+# Virtual environment
+venv/
+ENV/
+env/
+.env
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.eggs/
+.pytest_cache/
+
+# Databases
+*.sqlite3
+db.sqlite3-journal
+
+# Django Media and Static
+media/
+staticfiles/
+static_collected/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

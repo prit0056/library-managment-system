@@ -1,0 +1,199 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+{% block header_title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- KPI Metrics Cards Row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Active Loans -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shadow-inner">
+                <i class="fa-solid fa-book-reader"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Active Loans</span>
+                <span class="text-2xl font-extrabold font-outfit text-slate-900 mt-0.5">{{ my_active_borrows|length }}</span>
+            </div>
+        </div>
+
+        <!-- Pending Requests -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-inner">
+                <i class="fa-regular fa-clock"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Requests</span>
+                <span class="text-2xl font-extrabold font-outfit text-slate-900 mt-0.5">{{ my_requests|length }} / 3 max</span>
+            </div>
+        </div>
+
+        <!-- Outstanding Fines -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl {% if total_fine_amount > 0 %}bg-rose-50 text-rose-600{% else %}bg-emerald-50 text-emerald-600{% endif %} flex items-center justify-center text-xl shadow-inner">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+            <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Outstanding Fines</span>
+                <span class="text-2xl font-extrabold font-outfit {% if total_fine_amount > 0 %}text-rose-600{% else %}text-slate-900{% endif %} mt-0.5">₹{{ total_fine_amount }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Outstanding Fines Warning Panel (if any exist) -->
+    {% if total_fine_amount > 0 %}
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-sm flex items-start space-x-3">
+            <i class="fa-solid fa-triangle-exclamation text-rose-500 text-lg mt-0.5"></i>
+            <div>
+                <h4 class="font-bold">Unpaid Fines Block Borrowing</h4>
+                <p class="text-xs text-rose-700 mt-0.5">You have ₹{{ total_fine_amount }} in unpaid fines. Please visit the library counter to clear your dues. New book borrowing requests are suspended until fines are cleared.</p>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Main Lists Sections -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        
+        <!-- Active Loans (Left 2 Columns) -->
+        <div class="xl:col-span-2 space-y-6">
+            <!-- Active Loans list panel -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="font-outfit font-bold text-slate-950"><i class="fa-solid fa-book-open text-indigo-500 mr-2"></i>My Active Loans</h3>
+                    <span class="bg-indigo-50 text-indigo-700 text-xxs px-2.5 py-1 rounded-full font-bold uppercase">{{ my_active_borrows|length }} books</span>
+                </div>
+                
+                <div class="divide-y divide-slate-100">
+                    {% if my_active_borrows %}
+                        {% for item in my_active_borrows %}
+                            <div class="p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                <div class="space-y-1">
+                                    <h4 class="font-outfit font-bold text-base text-slate-900">{{ item.record.book.title }}</h4>
+                                    <p class="text-xs text-slate-500 font-medium">Author: {{ item.record.book.author }}</p>
+                                    <div class="flex flex-wrap gap-2.5 pt-1.5 text-xxs font-semibold">
+                                        <span class="text-slate-500">Borrowed: {{ item.record.borrow_date }}</span>
+                                        <span class="text-slate-200">|</span>
+                                        <span class="{% if item.estimated_fine > 0 %}text-rose-500 font-bold{% else %}text-indigo-600{% endif %}">
+                                            Due Date: {{ item.record.due_date }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flex sm:flex-col items-end gap-3 justify-between w-full sm:w-auto">
+                                    {% if item.estimated_fine > 0 %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded-lg text-xxs font-extrabold bg-rose-50 border border-rose-200 text-rose-700">
+                                            OVERDUE (Fine: ₹{{ item.estimated_fine }})
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-3 py-1 rounded-lg text-xxs font-extrabold bg-emerald-50 border border-emerald-200 text-emerald-700">
+                                            ON TIME
+                                        </span>
+                                    {% endif %}
+                                    <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Location: {{ item.record.book.location|default:"Shelf N/A" }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="p-12 text-center text-slate-500">
+                            <i class="fa-solid fa-inbox text-slate-300 text-3xl mb-3 block"></i>
+                            <span class="text-sm font-medium">You don't have any active borrowings.</span>
+                            <a href="{% url 'catalog' %}" class="block text-xs text-indigo-500 font-bold mt-2 hover:underline">Browse Catalog</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Borrow History list panel -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-5 border-b border-slate-100">
+                    <h3 class="font-outfit font-bold text-slate-950"><i class="fa-solid fa-clock-rotate-left text-slate-400 mr-2"></i>Borrowing History</h3>
+                </div>
+                <div class="divide-y divide-slate-100 max-h-96 overflow-y-auto">
+                    {% if my_history %}
+                        {% for record in my_history %}
+                            <div class="p-4 flex justify-between items-center text-xs">
+                                <div>
+                                    <h4 class="font-bold text-slate-900">{{ record.book.title }}</h4>
+                                    <span class="text-slate-400 mt-1 block">Status: {{ record.get_status_display }}</span>
+                                </div>
+                                <div class="text-right text-slate-500 space-y-1">
+                                    {% if record.status == 'returned' %}
+                                        <span class="block text-xxs">Returned: {{ record.return_date }}</span>
+                                        {% if record.fine %}
+                                            <span class="inline-flex px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full font-bold text-[9px]">
+                                                Fine: ₹{{ record.fine.amount }} ({{ record.fine.get_status_display }})
+                                            </span>
+                                        {% endif %}
+                                    {% elif record.status == 'rejected' %}
+                                        <span class="inline-flex px-2 py-0.5 bg-rose-50 text-rose-600 rounded-full font-bold text-[9px]">Rejected Request</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="p-8 text-center text-slate-400 text-xs">
+                            No borrowing history.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Requests and Fines sidebar (Right 1 Column) -->
+        <div class="space-y-6">
+            <!-- Pending Requests -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100">
+                    <h3 class="font-outfit font-bold text-sm text-slate-950"><i class="fa-regular fa-clock text-amber-500 mr-2"></i>Pending Requests</h3>
+                </div>
+                <div class="divide-y divide-slate-100 p-2">
+                    {% if my_requests %}
+                        {% for record in my_requests %}
+                            <div class="p-3.5 space-y-2 text-xs">
+                                <div>
+                                    <h4 class="font-bold text-slate-800 line-clamp-1">{{ record.book.title }}</h4>
+                                    <p class="text-xxs text-slate-400 mt-0.5">Author: {{ record.book.author }}</p>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-slate-400 text-xxs">Requested: {{ record.borrow_date }}</span>
+                                    <span class="bg-amber-50 text-amber-700 border border-amber-200 font-bold px-2 py-0.5 rounded-md text-[9px] uppercase tracking-wide">Pending</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="p-8 text-center text-slate-400 text-xs">
+                            No pending requests.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Dues Details Panel -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100">
+                    <h3 class="font-outfit font-bold text-sm text-slate-950"><i class="fa-solid fa-receipt text-slate-400 mr-2"></i>Fines Breakdown</h3>
+                </div>
+                <div class="divide-y divide-slate-100">
+                    {% if my_fines %}
+                        {% for fine in my_fines %}
+                            <div class="p-4 flex justify-between items-center text-xs">
+                                <div>
+                                    <h4 class="font-semibold text-slate-900 line-clamp-1">{{ fine.borrow_record.book.title }}</h4>
+                                    <span class="text-slate-400 text-[10px] mt-0.5 block">Overdue Days: {{ fine.borrow_record.calculate_fine }} (Est)</span>
+                                </div>
+                                <span class="font-bold text-rose-600">₹{{ fine.amount }}</span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="p-8 text-center text-slate-400 text-xs">
+                            No outstanding fines. All clear!
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

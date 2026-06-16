@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Athena Library Management System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        outfit: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0, transparent 50%), 
+                              radial-gradient(at 50% 100%, rgba(79, 70, 229, 0.1) 0, transparent 50%);
+        }
+    </style>
+</head>
+<body class="h-full font-sans flex items-center justify-center p-4">
+
+    <!-- Toast Notifications -->
+    <div class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="p-4 rounded-xl shadow-xl border flex items-start space-x-3 transition-all transform duration-300 translate-y-0 opacity-100 message-toast {% if message.tags == 'success' %}bg-emerald-950/80 border-emerald-800 text-emerald-200{% elif message.tags == 'error' %}bg-rose-950/80 border-rose-800 text-rose-200{% else %}bg-slate-900 border-slate-800 text-slate-200{% endif %}" id="toast-{{ forloop.counter }}">
+                    <div class="flex-shrink-0">
+                        {% if message.tags == 'success' %}
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+                        {% elif message.tags == 'error' %}
+                            <i class="fa-solid fa-triangle-exclamation text-rose-400 text-lg"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-info text-blue-400 text-lg"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1 text-sm font-medium leading-5">
+                        {{ message }}
+                    </div>
+                    <button class="flex-shrink-0 text-slate-400 hover:text-slate-300" onclick="document.getElementById('toast-{{ forloop.counter }}').remove()">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Login Card Container -->
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800/80 rounded-2xl shadow-2xl p-8 backdrop-blur-md">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <div class="inline-flex w-12 h-12 rounded-xl bg-indigo-600 items-center justify-center shadow-lg shadow-indigo-500/30 mb-4">
+                <i class="fa-solid fa-book-open text-white text-xl"></i>
+            </div>
+            <h1 class="font-outfit font-bold text-2xl text-white tracking-tight">Welcome to Athena<span class="text-indigo-400">LMS</span></h1>
+            <p class="text-slate-400 text-sm mt-1.5">Sign in to manage catalog, request, and borrow books</p>
+        </div>
+
+        <form method="POST" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label for="id_username" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Username</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                    <input type="text" name="username" id="id_username" required placeholder="Enter your username" class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl py-3 pl-10 pr-4 text-white placeholder-slate-500 text-sm outline-none focus:ring-2 focus:ring-indigo-500/25 transition duration-150">
+                </div>
+            </div>
+
+            <div>
+                <div class="flex justify-between items-center mb-1.5">
+                    <label for="id_password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Password</label>
+                </div>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    <input type="password" name="password" id="id_password" required placeholder="Enter your password" class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl py-3 pl-10 pr-4 text-white placeholder-slate-500 text-sm outline-none focus:ring-2 focus:ring-indigo-500/25 transition duration-150">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl py-3 px-4 shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/35 transition duration-150 transform hover:-translate-y-0.5 outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-950">
+                Sign In
+            </button>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-slate-800/80 text-center">
+            <p class="text-slate-400 text-sm">Don't have an account? <a href="{% url 'register' %}" class="text-indigo-400 hover:text-indigo-300 font-semibold hover:underline">Register here</a></p>
+            <div class="mt-4 text-xs text-slate-500 hover:underline">
+                <a href="{% url 'catalog' %}"><i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Catalog</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dismiss alert toasts after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.message-toast').forEach(toast => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

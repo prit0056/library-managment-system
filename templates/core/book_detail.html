@@ -1,0 +1,144 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ book.title }}{% endblock %}
+{% block header_title %}Book Details{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    
+    <!-- Back Button Link -->
+    <div>
+        <a href="{% url 'catalog' %}" class="inline-flex items-center text-xs font-bold text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-arrow-left mr-2"></i>Back to Catalog
+        </a>
+    </div>
+
+    <!-- Main Detail card -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-3">
+        
+        <!-- Left Column: Cover & Availability -->
+        <div class="p-6 bg-slate-50 border-r border-slate-200 flex flex-col items-center text-center">
+            <!-- Cover Frame -->
+            <div class="w-48 h-64 bg-white rounded-xl shadow-md border border-slate-100 overflow-hidden flex items-center justify-center mb-6">
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="object-cover w-full h-full">
+                {% else %}
+                    <div class="w-full h-full bg-gradient-to-br from-indigo-500/10 to-purple-500/10 flex flex-col items-center justify-center p-4">
+                        <i class="fa-solid fa-book-bookmark text-5xl text-indigo-500/40 mb-3"></i>
+                        <span class="text-xs font-bold text-slate-400 font-outfit uppercase tracking-widest line-clamp-3">{{ book.title }}</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Availability Status Badge -->
+            <div class="w-full space-y-3">
+                <span class="w-full inline-flex justify-center items-center px-4 py-2 rounded-xl text-xs font-extrabold tracking-wider border shadow-sm {% if book.available_copies > 0 %}bg-emerald-50 border-emerald-200 text-emerald-700{% else %}bg-rose-50 border-rose-200 text-rose-700{% endif %}">
+                    {% if book.available_copies > 0 %}
+                        <i class="fa-solid fa-check-circle mr-2 text-emerald-500"></i>{{ book.available_copies }} COPIES AVAILABLE
+                    {% else %}
+                        <i class="fa-solid fa-circle-xmark mr-2 text-rose-500"></i>OUT OF STOCK
+                    {% endif %}
+                </span>
+                
+                {% if book.location %}
+                    <div class="p-3 bg-white border border-slate-200 rounded-xl text-left text-xs">
+                        <span class="block font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Library Location</span>
+                        <span class="font-bold text-slate-800"><i class="fa-solid fa-map-pin mr-1.5 text-indigo-500"></i>{{ book.location }}</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Action buttons -->
+            <div class="w-full mt-6 pt-6 border-t border-slate-200">
+                {% if user.is_authenticated %}
+                    {% if user.is_student %}
+                        {% if active_borrow %}
+                            <div class="p-4 text-center rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold">
+                                {% if active_borrow.status == 'requested' %}
+                                    <i class="fa-regular fa-clock mr-1.5 text-amber-500"></i>Borrow Request Pending
+                                {% elif active_borrow.status == 'issued' %}
+                                    <i class="fa-solid fa-circle-check mr-1.5 text-indigo-500"></i>You currently borrow this book
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            {% if book.available_copies > 0 %}
+                                <form method="POST" action="{% url 'request_borrow' book.pk %}" class="w-full">
+                                    {% csrf_token %}
+                                    <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/15 hover:shadow-indigo-600/30 transition transform hover:-translate-y-0.5">
+                                        Request to Borrow
+                                    </button>
+                                </form>
+                            {% else %}
+                                <button disabled class="w-full py-3 bg-slate-200 text-slate-400 font-semibold text-sm rounded-xl cursor-not-allowed">
+                                    Unavailable (Out of Stock)
+                                </button>
+                            {% endif %}
+                        {% endif %}
+                    {% elif user.is_librarian %}
+                        <!-- Librarian editing functions -->
+                        <div class="flex flex-col gap-2">
+                            <a href="{% url 'book_edit' book.pk %}" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl text-center shadow-md shadow-indigo-600/10 hover:shadow-indigo-600/20 transition">
+                                <i class="fa-solid fa-pen-to-square mr-1.5"></i>Edit Book
+                            </a>
+                            <a href="{% url 'book_delete' book.pk %}" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-sm rounded-xl text-center border border-rose-200 transition">
+                                <i class="fa-solid fa-trash-can mr-1.5"></i>Delete Book
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}" class="w-full block py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm rounded-xl text-center shadow-lg transition">
+                        Sign In to Borrow
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: Details Pane -->
+        <div class="col-span-2 p-8 flex flex-col justify-between">
+            <div class="space-y-6">
+                <!-- Metadata header -->
+                <div>
+                    {% if book.category %}
+                        <span class="inline-flex px-3 py-1 bg-indigo-50 text-indigo-700 font-bold text-xxs tracking-wider uppercase rounded-full border border-indigo-100 mb-3">{{ book.category.name }}</span>
+                    {% endif %}
+                    <h1 class="font-outfit font-extrabold text-2xl md:text-3xl text-slate-900 leading-tight">{{ book.title }}</h1>
+                    <p class="text-sm font-semibold text-slate-600 mt-2"><i class="fa-regular fa-user mr-1.5 text-slate-400"></i>{{ book.author }}</p>
+                </div>
+
+                <!-- ISBN & Inventory Metrics Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 border-y border-slate-100 py-5">
+                    <div>
+                        <span class="block text-xxs font-semibold uppercase tracking-wider text-slate-400">ISBN-13</span>
+                        <span class="text-sm font-bold text-slate-800">{{ book.isbn }}</span>
+                    </div>
+                    <div>
+                        <span class="block text-xxs font-semibold uppercase tracking-wider text-slate-400">Total Stock</span>
+                        <span class="text-sm font-bold text-slate-800">{{ book.total_copies }} copies</span>
+                    </div>
+                    <div>
+                        <span class="block text-xxs font-semibold uppercase tracking-wider text-slate-400">Status</span>
+                        <span class="text-sm font-bold {% if book.available_copies > 0 %}text-emerald-600{% else %}text-rose-600{% endif %}">
+                            {% if book.available_copies > 0 %}In Stock{% else %}Out of Stock{% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Description Block -->
+                <div>
+                    <h3 class="font-outfit font-bold text-sm text-slate-950 uppercase tracking-wider mb-2.5">Description</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                        {{ book.description|default:"No description has been provided for this book yet." }}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Quick instructions -->
+            <div class="mt-8 p-4 rounded-xl bg-slate-50 border border-slate-100 text-xxs text-slate-500 leading-relaxed">
+                <i class="fa-solid fa-circle-info text-indigo-500 mr-1.5 text-xs float-left mt-0.5"></i>
+                Students can borrow up to 3 books at a time for a standard duration of 14 days. Overdue returns will incur an auto-calculated fine of ₹10 per day. All borrow requests must be approved by the librarian in person.
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

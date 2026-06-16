@@ -135,3 +135,4 @@ python manage.py test core
 ├── requirements.txt                       # Package dependencies
 └── .env                                   # Local environment details
 ```
+
